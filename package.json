@@ -36,6 +36,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
+    "commitizen": "^4.3.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.2",
     "husky": "^9.1.7",
