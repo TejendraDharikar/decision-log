@@ -6,7 +6,7 @@ import { GetDecision } from "./GetDecision";
 import { NotFoundError } from "./errors";
 import { InMemoryDecisionRepository } from "@/test-support/InMemmoryDecisionRepository";
 import { InMemoryIncidentRepository } from "@/test-support/InMemryIncidentRepository";
-import { ListDEcisions } from "./ListDecisions";
+import { ListDecisions } from "./ListDecisions";
 
 const lead = { id: "u2", role: "lead" as const };
 
@@ -45,7 +45,7 @@ describe("GetDecision", () => {
 
     expect(result.title).toBe("Use Redis");
     expect(result.incidents).toHaveLength(1);
-    expect(result.incidents[0].id).toBe("i1");
+    expect(result.incidents[0]?.id).toBe("i1");
   });
 
   it("throws NotFoundError for an unknown decision", async () => {
@@ -77,12 +77,12 @@ describe("ListDecisions", () => {
     await decisions.save(a);
     await decisions.save(b);
 
-    const useCase = new ListDEcisions(decisions);
+    const useCase = new ListDecisions(decisions);
 
     expect(await useCase.execute()).toHaveLength(2);
-
+    const x: number = "a";
     const approved = await useCase.execute({ status: "approved" });
     expect(approved).toHaveLength(1);
-    expect(approved[0].id).toBe("d2");
+    expect(approved[0]?.id).toBe("d2");
   });
 });

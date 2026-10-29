@@ -64,7 +64,7 @@ export function decisionRepositoryContract(
       expect(await repo.list()).toHaveLength(2);
       const approved = await repo.list({ status: "approved" });
       expect(approved).toHaveLength(1);
-      expect(approved[0].id).toBe("d2");
+      expect(approved[0]?.id).toBe("d2");
     });
   });
 }
