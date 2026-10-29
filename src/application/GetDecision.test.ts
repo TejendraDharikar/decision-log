@@ -80,7 +80,6 @@ describe("ListDecisions", () => {
     const useCase = new ListDecisions(decisions);
 
     expect(await useCase.execute()).toHaveLength(2);
-    const x: number = "a";
     const approved = await useCase.execute({ status: "approved" });
     expect(approved).toHaveLength(1);
     expect(approved[0]?.id).toBe("d2");
