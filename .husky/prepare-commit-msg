@@ -1,0 +1,6 @@
+# $2 is empty for a plain "git commit"; it is "message" when you use -m,
+# and other values for merges, amends and so on. We only prompt when it is empty.
+if [ -z "$2" ] && (exec < /dev/tty) 2>/dev/null; then
+  exec < /dev/tty
+  npx cz --hook || true
+fi
