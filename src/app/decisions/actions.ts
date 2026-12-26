@@ -18,7 +18,7 @@ async function run<T>(errorPath: string, fn: () => Promise<T>): Promise<T> {
 }
 
 export async function proposeDecisionAction(formData: FormData) {
-  const result = await run("/decisions", async () => {
+  const result = await run("/decisions/new", async () => {
     const authorId = await requireUserId();
     return useCases.proposeDecision.execute({
       title: String(formData.get("title") ?? ""),
