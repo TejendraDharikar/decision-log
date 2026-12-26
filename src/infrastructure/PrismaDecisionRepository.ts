@@ -25,7 +25,7 @@ export class PrismaDecisionRepository implements DecisionRepository {
   async save(d: Decision) {
     const data = {
       title: d.title,
-      reason: d.title,
+      reason: d.reason,
       authorId: d.authorId,
       status: d.status,
       supersededBy: d.supersededBy ?? null,

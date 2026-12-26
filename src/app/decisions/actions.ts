@@ -1,3 +1,5 @@
+"use server";
+
 import { useCases } from "@/composition-root";
 import { requireUserId } from "@/presentation/currentUser";
 import { userMessage } from "@/presentation/http";
@@ -16,7 +18,7 @@ async function run<T>(errorPath: string, fn: () => Promise<T>): Promise<T> {
 }
 
 export async function proposeDecisionAction(formData: FormData) {
-  const result = await run("/decisions/new", async () => {
+  const result = await run("/decisions", async () => {
     const authorId = await requireUserId();
     return useCases.proposeDecision.execute({
       title: String(formData.get("title") ?? ""),
@@ -25,14 +27,24 @@ export async function proposeDecisionAction(formData: FormData) {
     });
   });
   revalidatePath("/decisions");
-  redirect(`/decisionss/${result.decisionId}`);
+  redirect(`/decisions/${result.decisionId}`);
 }
 
 export async function approveDecisionAction(decisionId: string) {
-  const path = `/decision/${decisionId}`;
+  const path = `/decisions/${decisionId}`;
   await run(path, async () => {
     const reviewerId = await requireUserId();
     return useCases.approveDecision.execute({ decisionId, reviewerId });
+  });
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function rejectDecisionAction(decisionId: string) {
+  const path = `/decisions/${decisionId}`;
+  await run(path, async () => {
+    const reviewerId = await requireUserId();
+    return useCases.rejectDecision.execute({ decisionId, reviewerId });
   });
   revalidatePath(path);
   redirect(path);
