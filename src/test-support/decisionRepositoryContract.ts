@@ -31,6 +31,7 @@ export function decisionRepositoryContract(
       await repo.save(make("d1"));
       const loaded = await repo.findById("d1");
       expect(loaded?.title).toBe("Title d1");
+      expect(loaded?.reason).toBe("Because");
       expect(loaded?.status).toBe("proposed");
     });
 
