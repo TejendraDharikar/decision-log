@@ -3,17 +3,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 export const buttonVariants = cva(
-  "rounded-lg font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-px",
+  "key inline-block rounded-lg font-semibold focus-visible:outline-3 focus-visible:outline-offset-6",
   {
     variants: {
       variant: {
         primary:
-          "border border-transparent bg-accent text-accent-ink hover:bg-accent/90 focus-visible:outline-accent",
+          "bg-accent text-accent-ink hover:bg-[#136b68] focus-visible:outline-accent [--key-edge:var(--color-accent-edge)]",
+        brass:
+          "bg-brass text-brass-ink hover:bg-[#f6c450] focus-visible:outline-brass [--key-edge:var(--color-brass-edge)]",
         danger:
-          "border-rejected-fg/30 bg-surface text-rejected-fg hover:bg-rejected-bg focus-visible:outline-rejected-fg border",
+          "bg-rejected-bg text-rejected-fg hover:bg-[#fae8e6] focus-visible:outline-rejected-fg [--key-edge:#c99a96]",
       },
       size: {
-        sm: "px-3 py-1",
+        sm: "px-3 py-1 [--key-depth:3px]",
         md: "px-4 py-2",
       },
     },

@@ -3,12 +3,23 @@
 @theme {
   --color-ink: #1b1b1a;
   --color-muted: #5f5e5a;
-  --color-canvas: #f6f4ef;
   --color-surface: #ffffff;
   --color-line: #dad6cc;
   --color-field: #8c887d;
   --color-accent: #0f5e5b;
   --color-accent-ink: #ffffff;
+  --color-accent-edge: #083b39;
+
+  /* The desk everything sits on, and the inside of the drawer */
+  --color-canvas: #0f4a48;
+  --color-well: #08302f;
+  --color-desk: #f1f7f5;
+  --color-desk-muted: #c3dcd7;
+  --color-desk-line: #2f6b67;
+
+  --color-brass: #f0b93a;
+  --color-brass-ink: #2b1d00;
+  --color-brass-edge: #a87610;
 
   --color-proposed-bg: #f6ebc8;
   --color-proposed-fg: #6b5212;
@@ -19,5 +30,251 @@
   --color-superseded-bg: #e7e5df;
   --color-superseded-fg: #4f4e4a;
 
-  --font-display: Georgia, serif;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+
+  --ease-settle: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+body {
+  background-image: radial-gradient(120% 70% at 50% 0%, #1b625f 0%, transparent 70%);
+  background-repeat: no-repeat;
+}
+
+/* ---------- Buttons: keys with a real edge that press down ---------- */
+
+@utility key {
+  box-shadow: 0 var(--key-depth, 4px) 0 var(--key-edge);
+  transition:
+    translate 120ms var(--ease-settle),
+    box-shadow 120ms var(--ease-settle),
+    background-color 150ms;
+
+  &:hover {
+    translate: 0 -1px;
+    box-shadow: 0 calc(var(--key-depth, 4px) + 1px) 0 var(--key-edge);
+  }
+
+  &:active {
+    translate: 0 calc(var(--key-depth, 4px) - 1px);
+    box-shadow: 0 1px 0 var(--key-edge);
+  }
+}
+
+/* ---------- Tilt: <Tilt> writes --tilt-x / --tilt-y from the pointer ---------- */
+
+.tilt {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+}
+
+/* ---------- The drawer of decision cards ---------- */
+
+.file-card {
+  transform-origin: 50% 100%;
+  transform: perspective(900px) rotateX(calc(22deg + var(--tilt-x))) rotateY(var(--tilt-y));
+  transition: transform 380ms var(--ease-settle);
+  animation: card-rise 620ms var(--ease-settle) backwards;
+  animation-delay: calc(min(var(--i), 12) * 45ms);
+}
+
+.file-card:hover,
+.file-card:focus-within {
+  transform: perspective(900px) translateY(-10px) translateZ(28px) rotateX(0deg)
+    rotateY(var(--tilt-y));
+}
+
+/* Each card shades the one filed behind it */
+.file-card > a {
+  box-shadow:
+    0 -10px 18px -10px rgb(0 0 0 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+/* Index card ruling */
+.ruled {
+  background-image: repeating-linear-gradient(transparent 0 21px, #cfe0e6 21px 22px);
+}
+
+.drawer-front {
+  transform-origin: 50% 0%;
+  transform: perspective(900px) rotateX(calc(-8deg + var(--tilt-x))) rotateY(var(--tilt-y))
+    scale(1.03);
+  transition: transform 380ms var(--ease-settle);
+  box-shadow:
+    0 -14px 24px -12px rgb(0 0 0 / 0.55),
+    0 26px 40px -18px rgb(0 0 0 / 0.55),
+    inset 0 2px 0 rgb(255 255 255 / 0.14);
+}
+
+@keyframes card-rise {
+  from {
+    translate: 0 34px;
+    rotate: x 55deg;
+  }
+}
+
+/* ---------- A single card, out of the drawer ---------- */
+
+.sheet {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(1400px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform 300ms ease-out;
+}
+
+/* Two more cards underneath give the stack real depth when it tilts */
+.sheet::before,
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* Page transitions flatten the sheet, so stacking cannot rely on depth alone */
+  z-index: -1;
+  border-radius: 0.75rem;
+}
+
+.sheet::before {
+  background: #e9ece8;
+  transform: translateZ(-18px) translateY(7px) rotate(-0.7deg);
+}
+
+.sheet::after {
+  background: #d3dad6;
+  transform: translateZ(-36px) translateY(13px) rotate(0.9deg);
+  box-shadow: 0 30px 50px -12px rgb(0 0 0 / 0.55);
+}
+
+.sheet[data-stamped="true"] {
+  animation: thud 420ms 240ms ease-out;
+}
+
+/* ---------- Rubber stamp ---------- */
+
+.stamp {
+  rotate: -7deg;
+  /* Uneven ink */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 5.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.stamp[data-slam="true"] {
+  animation: slam 480ms cubic-bezier(0.5, 0, 0.9, 0.5) backwards;
+}
+
+@keyframes slam {
+  0% {
+    opacity: 0;
+    transform: perspective(700px) translateZ(420px) rotateX(-28deg) rotate(-14deg);
+  }
+  55% {
+    opacity: 1;
+    transform: perspective(700px) translateZ(0) rotateX(0deg);
+  }
+  72% {
+    transform: perspective(700px) translateZ(38px) rotateX(4deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes thud {
+  20% {
+    scale: 0.982;
+    translate: 0 5px;
+  }
+  60% {
+    scale: 1.003;
+    translate: 0 -1px;
+  }
+}
+
+/* ---------- Transitions between pages ---------- */
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* The chosen card leaves the drawer and becomes the page, or goes back in */
+::view-transition-group(.card-morph) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-settle);
+  z-index: 50;
+}
+::view-transition-old(.card-morph),
+::view-transition-new(.card-morph) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  animation-duration: 260ms;
+}
+
+/* Filtering: cards that stay slide along, cards that go drop into the drawer */
+::view-transition-group(.card-move) {
+  animation-duration: 460ms;
+  animation-timing-function: var(--ease-settle);
+}
+::view-transition-old(.card-drop) {
+  animation: page-away 200ms ease-in both;
+  --away: perspective(900px) translateY(60px) rotateX(50deg);
+}
+
+::view-transition-old(.page-forward),
+::view-transition-old(.page-back) {
+  animation: page-away 220ms ease-in both;
+}
+::view-transition-new(.page-forward),
+::view-transition-new(.page-back) {
+  animation: page-away 460ms 120ms var(--ease-settle) both reverse;
+  animation-timing-function: cubic-bezier(0.75, 0, 0.8, 0.1);
+}
+::view-transition-old(.page-forward) {
+  --away: perspective(1200px) translateZ(-220px) rotateX(10deg);
+}
+::view-transition-new(.page-forward) {
+  --away: perspective(1200px) translateY(70px) translateZ(120px) rotateX(-12deg);
+}
+::view-transition-old(.page-back) {
+  --away: perspective(1200px) translateY(70px) translateZ(120px) rotateX(-12deg);
+}
+::view-transition-new(.page-back) {
+  --away: perspective(1200px) translateZ(-220px) rotateX(10deg);
+}
+
+@keyframes page-away {
+  to {
+    opacity: 0;
+    transform: var(--away);
+  }
+}
+
+/* ---------- Reduced motion: keep the look, drop the movement ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+  }
+
+  .tilt {
+    --tilt-x: 0deg !important;
+    --tilt-y: 0deg !important;
+  }
 }
