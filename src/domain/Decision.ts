@@ -1,6 +1,12 @@
 import { DomainError } from "./errors";
 
-export type DecisionStatus = "proposed" | "approved" | "rejected" | "superseded";
+export const DECISION_STATUSES = ["proposed", "approved", "rejected", "superseded"] as const;
+
+export type DecisionStatus = (typeof DECISION_STATUSES)[number];
+
+export function isDecisionStatus(value: unknown): value is DecisionStatus {
+  return DECISION_STATUSES.some((status) => status === value);
+}
 
 export type Role = "member" | "lead";
 
