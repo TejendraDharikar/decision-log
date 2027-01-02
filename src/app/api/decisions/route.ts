@@ -1,17 +1,14 @@
 import { useCases } from "@/composition-root";
 import { handle, HttpError } from "@/presentation/http";
-import { DecisionStatus } from "@/domain/Decision";
+import { isDecisionStatus } from "@/domain/Decision";
 import { requireUserId } from "@/presentation/currentUser";
-
-const STATUSES = ["proposed", "approved", "rejected", "superseded"];
 
 export async function GET(req: Request) {
   return handle(async () => {
-    const status = new URL(req.url).searchParams.get("status");
-    if (status && !STATUSES.includes(status)) throw new HttpError(400, "Unknown status");
-    return useCases.listDecisions.execute({
-      status: (status as DecisionStatus) ?? undefined,
-    });
+    const status = new URL(req.url).searchParams.get("status") || undefined;
+    if (status !== undefined && !isDecisionStatus(status))
+      throw new HttpError(400, "Unknown status");
+    return useCases.listDecisions.execute({ status });
   });
 }
 
