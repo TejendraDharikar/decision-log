@@ -50,6 +50,19 @@ export async function rejectDecisionAction(decisionId: string) {
   redirect(path);
 }
 
+export async function supersedeDecisionAction(decisionId: string, formData: FormData) {
+  const path = `/decisions/${decisionId}`;
+  await run(path, async () => {
+    await requireUserId();
+    return useCases.supersedeDecision.execute({
+      oldDecisionId: decisionId,
+      newDecisionId: String(formData.get("newDecisionId") ?? ""),
+    });
+  });
+  revalidatePath(path);
+  redirect(path);
+}
+
 export async function switchUserAction(formData: FormData) {
   const userId = String(formData.get("userId") ?? "");
   (await cookies()).set("user-id", userId, { path: "/", httpOnly: true });

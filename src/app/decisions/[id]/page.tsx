@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Stamp } from "@/components/ui/Stamp";
 import { Tilt } from "@/components/ui/Tilt";
 import { approveDecisionAction, rejectDecisionAction } from "../actions";
+import { SupersedeForm } from "./SupersedeForm";
 
 export default async function DecisionPage({
   params,
@@ -24,6 +25,13 @@ export default async function DecisionPage({
     if (e instanceof NotFoundError) notFound();
     throw e;
   });
+
+  const replacements =
+    decision.status === "approved"
+      ? (await useCases.listDecisions.execute({ status: "approved" })).filter(
+          (d) => d.id !== decision.id,
+        )
+      : [];
 
   return (
     <PageTransition>
@@ -74,6 +82,12 @@ export default async function DecisionPage({
                     <form action={rejectDecisionAction.bind(null, decision.id)}>
                       <Button variant="danger">Reject</Button>
                     </form>
+                  </div>
+                )}
+
+                {decision.status === "approved" && (
+                  <div className="border-line mt-8 border-t pt-6 pb-1">
+                    <SupersedeForm decisionId={decision.id} replacements={replacements} />
                   </div>
                 )}
               </div>
