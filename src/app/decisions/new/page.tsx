@@ -1,5 +1,10 @@
+import { PageTransition } from "@/components/PageTransition";
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { proposeDecisionAction } from "../actions";
+
+const fieldStyles =
+  "border-field bg-surface placeholder:text-muted focus-visible:outline-accent w-full rounded-lg border p-3 focus-visible:outline-3 focus-visible:-outline-offset-1";
 
 export default async function NewDecisionPage({
   searchParams,
@@ -8,35 +13,33 @@ export default async function NewDecisionPage({
 }) {
   const { error } = await searchParams;
   return (
-    <div>
-      <h1 className="font-display mb-1 text-3xl font-semibold">Propose a decision</h1>
-      <p className="text-muted mb-6 text-sm">Capture a decision and the reasoning behind it.</p>
-      {error && (
-        <p className="border-rejected-fg/20 bg-rejected-bg text-rejected-fg mb-4 rounded-lg border p-3 text-sm">
-          {error}
-        </p>
-      )}
-      <form
-        action={proposeDecisionAction}
-        className="border-line bg-surface space-y-4 rounded-xl border p-5 shadow-sm sm:p-6"
-      >
-        <input
-          name="title"
-          placeholder="Title"
-          aria-label="Title"
-          required
-          className="border-line bg-surface placeholder:text-muted focus:border-accent focus:ring-accent/15 w-full rounded-lg border p-3 transition-colors duration-150 focus:ring-4 focus:outline-none"
-        />
-        <textarea
-          name="reason"
-          placeholder="Why is this decision being made?"
-          aria-label="Reason"
-          rows={5}
-          required
-          className="border-line bg-surface placeholder:text-muted focus:border-accent focus:ring-accent/15 w-full rounded-lg border p-3 transition-colors duration-150 focus:ring-4 focus:outline-none"
-        />
-        <Button>Propose decision</Button>
-      </form>
-    </div>
+    <PageTransition>
+      <div>
+        <h1 className="font-display mb-2 text-5xl font-bold sm:text-6xl">Propose a decision</h1>
+        <p className="text-desk-muted mb-8">Capture a decision and the reasoning behind it.</p>
+        {error && <Alert>{error}</Alert>}
+        <form action={proposeDecisionAction} className="sheet tilt text-ink">
+          <div className="bg-surface relative space-y-5 rounded-xl p-5 sm:p-8">
+            <label className="block space-y-1.5 text-sm font-medium">
+              <span>Title</span>
+              <input name="title" required className={`${fieldStyles} text-base font-normal`} />
+            </label>
+            <label className="block space-y-1.5 text-sm font-medium">
+              <span>Reason</span>
+              <textarea
+                name="reason"
+                placeholder="Why is this decision being made?"
+                rows={6}
+                required
+                className={`${fieldStyles} text-base font-normal`}
+              />
+            </label>
+            <div className="pb-1">
+              <Button>Propose decision</Button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </PageTransition>
   );
 }
